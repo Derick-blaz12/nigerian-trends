@@ -231,6 +231,7 @@
     }
     show(nodes);
     appendUpdates("/api/v1/updates?per_page=5&artist=" + encodeURIComponent(a.slug), "Latest news");
+    if (window.TrendsFollow) window.TrendsFollow.mountFollowButton(a.slug, content);
   }
 
   function renderSong(s) {
@@ -250,6 +251,7 @@
     show(nodes);
     appendUpdates("/api/v1/updates?per_page=5&song=" + s.id, "Related news");
     if (window.TrendsCommunity) window.TrendsCommunity.mountSongPanel(s.id, content);
+    if (window.TrendsFollow) window.TrendsFollow.mountFollowButton(s.id, content);
   }
 
   function resultList(items, build) {

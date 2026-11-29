@@ -1,10 +1,24 @@
 import sqlalchemy as sa
-from flask import current_app, jsonify, make_response, render_template, send_from_directory
+from flask import (
+    abort,
+    current_app,
+    jsonify,
+    make_response,
+    render_template,
+    request,
+    send_from_directory,
+)
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.errors import AppError
+from app.errors import AppError, NotFoundError
 from app.extensions import db
 from app.main import bp
+from app.seo import credit_line, page_meta
+from app.services import artist_service, song_service, update_service
+
+
+def _page(template, **meta_args):
+    return render_template(template, meta=page_meta(**meta_args))
 
 
 @bp.after_request
@@ -22,7 +36,15 @@ def page_security_headers(response):
 
 @bp.route("/")
 def index():
-    return jsonify(message="Nigerian Trends & Discovery Platform", status="running")
+    """The homepage for browsers (and link-preview bots). Tools that send no Accept header,
+    or ask for JSON, still get the plain status answer."""
+    best = request.accept_mimetypes.best
+    if best is None or best == "application/json":
+        response = jsonify(message="Nigerian Trends & Discovery Platform", status="running")
+    else:
+        response = make_response(_page("home.html", path="/"))
+    response.vary.add("Accept")
+    return response
 
 
 @bp.route("/health")
@@ -52,58 +74,130 @@ def media(filename):
     return response
 
 
+# ---------- pages about one thing: real 404s and link-preview tags ----------
+
 @bp.get("/artists/<slug>")
 def artist_page(slug):
-    return render_template("artist.html")
+    try:
+        artist = artist_service.get_artist_by_slug(slug)
+    except NotFoundError:
+        abort(404)
+    return _page(
+        "artist.html",
+        title=artist.name,
+        description=artist.bio or f"Songs, albums and news from {artist.name}.",
+        path=f"/artists/{artist.slug}",
+        image=artist.image_url,
+        kind="profile",
+    )
 
 
 @bp.get("/songs/<int:song_id>")
 def song_page(song_id):
-    return render_template("song.html")
-
-
-@bp.get("/search")
-def search_page():
-    return render_template("search.html")
-
-
-@bp.get("/news")
-def news_page():
-    return render_template("news.html")
+    try:
+        song = song_service.get_song(song_id)
+    except NotFoundError:
+        abort(404)
+    line = credit_line(song)
+    primary = next(
+        (c.artist for c in song.credits if c.role == "primary" and c.artist.archived_at is None),
+        None,
+    )
+    return _page(
+        "song.html",
+        title=f"{song.title} - {line}",
+        description=f"Discover {song.title} by {line}, and join the conversation.",
+        path=f"/songs/{song.id}",
+        image=primary.image_url if primary else None,
+        kind="music.song",
+    )
 
 
 @bp.get("/news/<int:update_id>")
 def news_item_page(update_id):
-    return render_template("news_item.html")
+    try:
+        update = update_service.get_update(update_id)
+    except NotFoundError:
+        abort(404)
+    return _page(
+        "news_item.html",
+        title=update.title,
+        description=update.summary or update.body,
+        path=f"/news/{update.id}",
+        image=update.artist.image_url,
+        kind="article",
+    )
+
+
+# ---------- general pages ----------
+
+@bp.get("/news")
+def news_page():
+    return _page(
+        "news.html", title="News", path="/news",
+        description="The latest news from Nigerian artists.",
+    )
 
 
 @bp.get("/radar")
 def radar_page():
-    return render_template("radar.html")
+    return _page(
+        "radar.html", title="Next Up Radar", path="/radar",
+        description="Emerging Nigerian artists, picked by open rules, with the reasons shown.",
+    )
+
+
+@bp.get("/charts")
+def charts_page():
+    return _page(
+        "charts.html", title="Community charts", path="/charts",
+        description="The songs our listeners are recommending right now.",
+    )
+
+
+@bp.get("/discussions")
+def discussions_page():
+    return _page(
+        "discussions.html", title="Discussions", path="/discussions",
+        description="What listeners are saying about Nigerian music.",
+    )
+
+
+@bp.get("/search")
+def search_page():
+    return _page("search.html", title="Search", path="/search", noindex=True)
+
+
+@bp.get("/login")
+def login_page():
+    return _page("login.html", title="Log in", path="/login", noindex=True)
+
+
+@bp.get("/register")
+def register_page():
+    return _page("register.html", title="Sign up", path="/register", noindex=True)
+
+
+@bp.get("/following")
+def following_page():
+    return _page("following.html", title="Following", path="/following", noindex=True)
+
+
+@bp.get("/notifications")
+def notifications_page():
+    return _page("notifications.html", title="Notifications", path="/notifications", noindex=True)
+
+
+@bp.get("/settings")
+def settings_page():
+    return _page("settings.html", title="Settings", path="/settings", noindex=True)
 
 
 @bp.get("/admin/editorial")
 def editorial_dashboard():
     """The page itself holds no data. Everything it shows comes from admin-only API calls."""
-    response = make_response(render_template("admin_editorial.html"))
+    response = make_response(
+        _page("admin_editorial.html", title="Editorial dashboard", path="/admin/editorial", noindex=True)
+    )
     response.headers["Cache-Control"] = "no-store"
     return response
-
-@bp.get("/login")
-def login_page():
-    return render_template("login.html")
-
-
-@bp.get("/register")
-def register_page():
-    return render_template("register.html")
-
-
-@bp.get("/charts")
-def charts_page():
-    return render_template("charts.html")
-
-
-@bp.get("/discussions")
-def discussions_page():
-    return render_template("discussions.html")

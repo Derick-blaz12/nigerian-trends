@@ -50,3 +50,11 @@ a.btn.primary { background: var(--accent); color: #fff; }
 .comment { padding: .6rem 0; border-bottom: 1px solid var(--line); }
 .comment .replies { margin: .5rem 0 0 1rem; padding-left: .75rem; border-left: 2px solid var(--line); }
 .comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.account { flex-wrap: wrap; }
+.follow-panel { margin: .75rem 0; }
+.unread { font-weight: 700; }
+.digest { white-space: pre-wrap; border: 1px solid var(--line); border-radius: .5rem; padding: .75rem; overflow-wrap: anywhere; }
+.stack .toggle { display: flex; gap: .6rem; align-items: center; font-weight: 400; }
+.stack .toggle input { width: auto; }
+.hero { padding: 1.25rem 0 .5rem; }
+.hero h1 { font-size: 2rem; line-height: 1.15; }

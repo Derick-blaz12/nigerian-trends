@@ -3,13 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Nigerian Trends{% endblock %}</title>
+  <title>{% if meta %}{{ meta.title }}{% else %}{% block title %}Nigerian Trends{% endblock %}{% endif %}</title>
+  {% if meta %}
+  <meta name="description" content="{{ meta.description }}">
+  <link rel="canonical" href="{{ meta.url }}">
+  {% if meta.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <meta property="og:site_name" content="{{ meta.site_name }}">
+  <meta property="og:type" content="{{ meta.type }}">
+  <meta property="og:title" content="{{ meta.og_title }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  <meta property="og:url" content="{{ meta.url }}">
+  {% if meta.image %}<meta property="og:image" content="{{ meta.image }}">{% endif %}
+  <meta name="twitter:card" content="{{ 'summary_large_image' if meta.image else 'summary' }}">
+  {% endif %}
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body data-page="{% block page %}{% endblock %}">
   <header class="site-header">
-    <a class="brand" href="/news">Nigerian Trends</a>
+    <a class="brand" href="/">Nigerian Trends</a>
     <nav class="site-nav" aria-label="Main">
       <a href="/radar">Radar</a>
       <a href="/charts">Charts</a>
@@ -23,9 +35,10 @@
     </form>
     <div id="account" class="account"></div>
   </header>
-  <main id="content" aria-live="polite"><p class="message">Loading...</p></main>
+  {% block main %}<main id="content" aria-live="polite"><p class="message">Loading...</p></main>{% endblock %}
   <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/community.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/follow.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

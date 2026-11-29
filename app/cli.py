@@ -12,10 +12,18 @@ from app.collectors.normalize import is_mbid
 from app.collectors.runs import RunAlreadyActive
 from app.errors import AppError, ConflictError
 from app.extensions import db
-from app.models import ArtistExternalId, CollectionRun
+from app.models import ArtistExternalId, CollectionRun, User
 from app.models.mixins import utcnow
 from app.radar.rules import DEFAULT_RULES
-from app.services import artist_service, auth_service, collection_service, genre_service, radar_service
+from app.services import (
+    artist_service,
+    auth_service,
+    collection_service,
+    digest_service,
+    genre_service,
+    notification_service,
+    radar_service,
+)
 
 STARTER_GENRES = [
     "Afrobeats", "Afropop", "Afro-fusion", "Amapiano", "Alté", "Highlife",
@@ -281,3 +289,33 @@ def register_cli(app):
                     click.echo("Rejected.")
             except AppError as err:
                 click.echo(f"Could not save: {err.message}")
+
+    @app.cli.command("generate-notifications")
+    def generate_notifications():
+        """Create notifications for recent releases and news (safe to run as often as you like)."""
+        created = notification_service.generate_notifications()
+        click.echo(
+            f"Created {sum(created.values())} notification(s): "
+            f"{created['song']} songs, {created['album']} albums, {created['news']} news."
+        )
+
+    @app.cli.command("cleanup-notifications")
+    def cleanup_notifications():
+        """Delete notifications that were read a long time ago."""
+        removed = notification_service.cleanup_notifications()
+        click.echo(f"Removed {removed} old read notification(s).")
+
+    @app.cli.command("digest-preview")
+    @click.option("--username", prompt=True)
+    def digest_preview(username):
+        """Show the email digest someone would get (nothing is sent)."""
+        user = db.session.scalar(sa.select(User).where(User.username == username.strip().lower()))
+        if user is None:
+            raise click.ClickException("No such user.")
+        digest = digest_service.build_digest(user)
+        if digest is None:
+            click.echo("Nothing new for this person.")
+            return
+        click.echo(digest["subject"])
+        click.echo("")
+        click.echo(digest["body"])

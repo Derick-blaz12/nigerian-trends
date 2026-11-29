@@ -133,13 +133,29 @@
       .then(function () { window.location.reload(); });
   }
 
+    function refreshUnread() {
+    var badge = document.getElementById("unread-badge");
+    if (!badge || !currentUser) return Promise.resolve();
+    return api("GET", "/me/notifications/unread-count").then(function (body) {
+      var count = body.data.count;
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.hidden = count === 0;
+    }).catch(function (error) { console.error(error); });
+  }
+
   function renderAccount() {
     var box = document.getElementById("account");
     if (!box) return;
     clear(box);
     if (currentUser) {
+      var badge = el("span", { className: "badge", id: "unread-badge" });
+      badge.hidden = true;
+      box.appendChild(el("a", { href: "/following", text: "Following" }));
+      box.appendChild(el("a", { href: "/notifications" }, [text("Notifications "), badge]));
+      box.appendChild(el("a", { href: "/settings", text: "Settings" }));
       box.appendChild(el("span", { className: "muted", text: "@" + currentUser.username }));
       box.appendChild(el("button", { type: "button", className: "btn", text: "Log out", onclick: logout }));
+      refreshUnread();
     } else {
       box.appendChild(el("a", { href: loginUrl(), text: "Log in" }));
       box.appendChild(el("a", { href: "/register", text: "Sign up" }));
@@ -461,6 +477,20 @@
     mountSongPanel: function (songId, container) {
       ready.then(function () { mountSongPanel(songId, container); });
     },
+    ready: ready,
+    api: api,
+    el: el,
+    text: text,
+    clear: clear,
+    show: show,
+    showMessage: showMessage,
+    setFlash: setFlash,
+    describe: describe,
+    formatWhen: formatWhen,
+    loginUrl: loginUrl,
+    promptLogin: promptLogin,
+    refreshUnread: refreshUnread,
+    currentUser: function () { return currentUser; },
   };
 
   // ---------- charts ----------
@@ -536,3 +566,4 @@
   else if (page === "charts") initCharts();
   else if (page === "discussions") initDiscussions();
 })();
+
