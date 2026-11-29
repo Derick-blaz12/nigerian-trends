@@ -319,3 +319,22 @@ def register_cli(app):
         click.echo(digest["subject"])
         click.echo("")
         click.echo(digest["body"])
+
+    @app.cli.command("tag-artist")
+    @click.option("--slug", prompt=True)
+    @click.option(
+        "--genres",
+        prompt="Genre slugs, separated by commas (leave empty to clear)",
+        default="",
+        show_default=False,
+    )
+    def tag_artist(slug, genres):
+        """Set an artist's genres, replacing the current ones."""
+        try:
+            artist = artist_service.get_artist_by_slug(slug)
+            slugs = [part.strip().lower() for part in genres.split(",") if part.strip()]
+            updated = artist_service.update_artist(artist, {"genres": slugs})
+        except AppError as err:
+            raise _fail(err) from err
+        names = ", ".join(g.name for g in sorted(updated.genres, key=lambda g: g.name)) or "no genres"
+        click.echo(f"{updated.name} now has: {names}.")

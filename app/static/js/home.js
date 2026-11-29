@@ -61,8 +61,9 @@
   var hero = el("section", { className: "hero" }, [
     el("h1", { text: "Discover what's next in Nigerian music" }),
     el("p", { className: "muted", text: "Emerging artists, fresh songs, and what the community is loving." }),
-    el("div", { className: "row-actions" }, [
-      el("a", { href: "/radar", className: "btn primary", text: "Open the Radar" }),
+        el("div", { className: "row-actions" }, [
+      el("a", { href: "/discover", className: "btn primary", text: "Discover music" }),
+      el("a", { href: "/radar", className: "btn", text: "Open the Radar" }),
       el("a", { href: "/charts", className: "btn", text: "See the charts" }),
     ]),
   ]);

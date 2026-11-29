@@ -66,3 +66,7 @@ Rules: `docs/COMMUNITY.md`.
 
 - Pages: `/login`, `/register`, `/charts`, `/discussions`, plus a community panel on `/songs/<id>`
 - `GET /api/v1/auth/session` tells pages who is signed in (200 with null for anonymous visitors)
+
+- Page: `/discover` (filters live in the address: `?genre=&kind=songs|albums&when=new|month|year|upcoming`)
+- `GET /api/v1/discover/genres`, `/discover/releases`, `/discover/artists`
+- `flask --app wsgi tag-artist --slug asake --genres "afrobeats,afro-fusion"` sets an artist's genres

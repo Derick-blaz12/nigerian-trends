@@ -13,6 +13,6 @@ def no_store_for_private_routes(response):
 
 from app.api import (  # noqa: E402,F401
     admin, admin_artists, admin_catalogue, admin_collection, admin_moderation, admin_radar,
-    admin_updates, albums, artists, auth, community, following, genres, radar, search, songs,
-    updates,
+    admin_updates, albums, artists, auth, community, discover, following, genres, radar, search,
+    songs, updates,
 )

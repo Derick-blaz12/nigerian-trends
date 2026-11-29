@@ -201,3 +201,10 @@ def editorial_dashboard():
     )
     response.headers["Cache-Control"] = "no-store"
     return response
+
+@bp.get("/discover")
+def discover_page():
+    return _page(
+        "discover.html", title="Discover", path="/discover",
+        description="Browse new Nigerian songs, albums and artists by genre.",
+    )
