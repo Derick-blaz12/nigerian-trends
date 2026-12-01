@@ -1,3 +1,4 @@
+import hmac
 from functools import wraps
 
 from flask import request
@@ -21,13 +22,22 @@ def register_request_limits(app):
 
 @login_manager.user_loader
 def load_user(user_id):
-    """Runs on every request that carries a session cookie."""
+    """Runs on every request that carries a session cookie.
+
+    The cookie holds '<id>:<token>'. The token changes with the password, so changing
+    the password signs out every other device, and old-style cookies are refused.
+    """
     try:
-        user = db.session.get(User, int(user_id))
+        raw_id, _, token = str(user_id).partition(":")
+        user = db.session.get(User, int(raw_id))
     except (TypeError, ValueError):
         return None
-    # A disabled account loses its session immediately.
-    return user if user is not None and user.is_active else None
+    # A disabled or deleted account loses its session immediately.
+    if user is None or not user.is_active:
+        return None
+    if not token or not hmac.compare_digest(token, user.session_token):
+        return None
+    return user
 
 
 @login_manager.unauthorized_handler

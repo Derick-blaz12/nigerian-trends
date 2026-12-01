@@ -13,8 +13,14 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.errors import AppError, NotFoundError
 from app.extensions import db
 from app.main import bp
-from app.seo import credit_line, page_meta
-from app.services import artist_service, song_service, update_service
+from app.seo import SITE_NAME, credit_line, page_meta
+from app.services import (
+    account_service,
+    album_service,
+    artist_service,
+    song_service,
+    update_service,
+)
 
 
 def _page(template, **meta_args):
@@ -113,6 +119,23 @@ def song_page(song_id):
     )
 
 
+@bp.get("/albums/<int:album_id>")
+def album_page(album_id):
+    try:
+        album = album_service.get_album(album_id)
+    except NotFoundError:
+        abort(404)
+    label = "EP" if album.album_type == "ep" else album.album_type.capitalize()
+    return _page(
+        "album.html",
+        title=f"{album.title} - {album.artist.name}",
+        description=f"{label} by {album.artist.name}. See the tracklist and where to listen.",
+        path=f"/albums/{album.id}",
+        image=album.cover_url or album.artist.image_url,
+        kind="music.album",
+    )
+
+
 @bp.get("/news/<int:update_id>")
 def news_item_page(update_id):
     try:
@@ -129,6 +152,21 @@ def news_item_page(update_id):
     )
 
 
+@bp.get("/u/<username>")
+def profile_page(username):
+    try:
+        user = account_service.find_active_user(username)
+    except NotFoundError:
+        abort(404)
+    return _page(
+        "profile.html",
+        title=f"@{user.username}",
+        description=f"@{user.username} on {SITE_NAME}.",
+        path=f"/u/{user.username}",
+        noindex=True,
+    )
+
+
 # ---------- general pages ----------
 
 @bp.get("/news")
@@ -136,6 +174,14 @@ def news_page():
     return _page(
         "news.html", title="News", path="/news",
         description="The latest news from Nigerian artists.",
+    )
+
+
+@bp.get("/discover")
+def discover_page():
+    return _page(
+        "discover.html", title="Discover", path="/discover",
+        description="Browse new Nigerian songs, albums and artists by genre.",
     )
 
 
@@ -193,6 +239,11 @@ def settings_page():
     return _page("settings.html", title="Settings", path="/settings", noindex=True)
 
 
+@bp.get("/account")
+def account_page():
+    return _page("account.html", title="Your account", path="/account", noindex=True)
+
+
 @bp.get("/admin/editorial")
 def editorial_dashboard():
     """The page itself holds no data. Everything it shows comes from admin-only API calls."""
@@ -201,10 +252,3 @@ def editorial_dashboard():
     )
     response.headers["Cache-Control"] = "no-store"
     return response
-
-@bp.get("/discover")
-def discover_page():
-    return _page(
-        "discover.html", title="Discover", path="/discover",
-        description="Browse new Nigerian songs, albums and artists by genre.",
-    )

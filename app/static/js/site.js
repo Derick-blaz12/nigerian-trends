@@ -279,7 +279,7 @@
     if (data.albums.length) {
       nodes.push(section("Albums (" + totals.albums + ")", resultList(data.albums, function (a) {
         return el("li", {}, [
-          el("span", { text: a.title }),
+          el("a", { href: "/albums/" + a.id, text: a.title }),
           el("span", { className: "badge", text: a.artist.name }),
         ]);
       })));

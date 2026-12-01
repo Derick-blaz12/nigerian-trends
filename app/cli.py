@@ -21,14 +21,19 @@ from app.services import (
     collection_service,
     digest_service,
     genre_service,
-    notification_service,
+    notification_service, 
     radar_service,
 )
 
 STARTER_GENRES = [
+    # African and diaspora
     "Afrobeats", "Afropop", "Afro-fusion", "Amapiano", "Alté", "Highlife",
-    "Fuji", "Juju", "Apala", "Hip-hop", "Afro-soul", "R&B", "Street-pop",
-    "Gospel", "Afro-house",
+    "Fuji", "Juju", "Apala", "Afro-soul", "Street-pop", "Afro-house",
+    "Afroswing", "Gqom", "Bongo Flava", "Gospel",
+    # Worldwide
+    "Hip-hop", "R&B", "Pop", "Rock", "Dancehall", "Reggae", "Jazz", "Soul",
+    "Electronic", "House", "Drill", "Trap", "Latin", "Reggaeton", "Country",
+    "Indie", "Folk", "Blues", "Classical", "K-pop",
 ]
 
 

@@ -317,6 +317,7 @@
         ]),
         flash,
         el("p", { className: "muted", text: "You can also turn notifications off for a single artist from their page or from your Following page." }),
+        el("p", {}, [el("a", { href: "/account", text: "Change your password or delete your account" })]),
         el("h2", { text: "What a digest would say" }),
         previewBox,
       ]);

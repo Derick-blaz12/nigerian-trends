@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 
 import sqlalchemy as sa
@@ -20,6 +21,7 @@ class User(UserMixin, TimestampMixin, db.Model):
     is_active: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
     last_login_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
     muted_until: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     __table_args__ = (
         sa.CheckConstraint("role IN ('user', 'admin')", name="ck_users_role"),
@@ -38,3 +40,11 @@ class User(UserMixin, TimestampMixin, db.Model):
     @property
     def is_muted(self):
         return self.muted_until is not None and self.muted_until > utcnow()
+
+    @property
+    def session_token(self):
+        """Changes whenever the password does, which signs out every other device."""
+        return hashlib.sha256(self.password_hash.encode("utf-8")).hexdigest()[:20]
+
+    def get_id(self):
+        return f"{self.id}:{self.session_token}"

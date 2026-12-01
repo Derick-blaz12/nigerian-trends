@@ -70,3 +70,7 @@ Rules: `docs/COMMUNITY.md`.
 - Page: `/discover` (filters live in the address: `?genre=&kind=songs|albums&when=new|month|year|upcoming`)
 - `GET /api/v1/discover/genres`, `/discover/releases`, `/discover/artists`
 - `flask --app wsgi tag-artist --slug asake --genres "afrobeats,afro-fusion"` sets an artist's genres
+
+- Pages: `/account` (change password, delete account), `/u/<username>` (public profile), `/albums/<id>`
+- `POST /api/v1/me/password`, `POST /api/v1/me/delete-account`, `GET /api/v1/users/<username>[/comments]`
+- Changing a password signs out every other device. Deleting an account erases personal data and keeps an empty shell so replies by others survive.

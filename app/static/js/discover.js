@@ -88,7 +88,7 @@
       ]);
     }
     return el("li", {}, [
-      el("span", { text: item.title }),
+      el("a", { href: "/albums/" + album.id, text: album.title }),
       el("span", { className: "badge", text: item.album_type }),
       el("a", { className: "badge", href: "/artists/" + encodeURIComponent(item.artist.slug), text: item.artist.name }),
       el("span", { className: "badge", text: formatDay(entry.date) }),

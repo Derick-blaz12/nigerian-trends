@@ -153,7 +153,7 @@
       box.appendChild(el("a", { href: "/following", text: "Following" }));
       box.appendChild(el("a", { href: "/notifications" }, [text("Notifications "), badge]));
       box.appendChild(el("a", { href: "/settings", text: "Settings" }));
-      box.appendChild(el("span", { className: "muted", text: "@" + currentUser.username }));
+      box.appendChild(el("a", { href: "/u/" + encodeURIComponent(currentUser.username), text: "@" + currentUser.username }));
       box.appendChild(el("button", { type: "button", className: "btn", text: "Log out", onclick: logout }));
       refreshUnread();
     } else {
@@ -331,7 +331,10 @@
       var meta = c.author.username + " | " + formatWhen(c.created_at) + (c.edited_at ? " | edited" : "");
       var actions = el("div", { className: "row-actions" });
       var area = el("div");
-      node.appendChild(el("p", { className: "muted", text: meta }));
+      node.appendChild(el("p", { className: "muted" }, [
+        el("a", { href: "/u/" + encodeURIComponent(c.author.username), text: c.author.username }),
+        text(" | " + formatWhen(c.created_at) + (c.edited_at ? " | edited" : "")),
+      ]));
       node.appendChild(el("div", { className: "comment-body", text: c.body }));
       node.appendChild(actions);
       node.appendChild(area);
