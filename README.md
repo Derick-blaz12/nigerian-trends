@@ -74,3 +74,6 @@ Rules: `docs/COMMUNITY.md`.
 - Pages: `/account` (change password, delete account), `/u/<username>` (public profile), `/albums/<id>`
 - `POST /api/v1/me/password`, `POST /api/v1/me/delete-account`, `GET /api/v1/users/<username>[/comments]`
 - Changing a password signs out every other device. Deleting an account erases personal data and keeps an empty shell so replies by others survive.
+
+- Admin area: `/admin` (overview), `/admin/artists` and `/admin/artists/<id>`; `/admin/editorial` for news
+- `GET /api/v1/admin/overview`, `POST /api/v1/admin/genres`

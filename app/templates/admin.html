@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block page %}admin{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin_hub.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/admin_artists.js') }}" defer></script>
+{% endblock %}

@@ -58,3 +58,6 @@ a.btn.primary { background: var(--accent); color: #fff; }
 .stack .toggle input { width: auto; }
 .hero { padding: 1.25rem 0 .5rem; }
 .hero h1 { font-size: 2rem; line-height: 1.15; }
+.genre-grid { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .4rem; }
+.row-actions input[type="search"], .row-actions input[type="text"], .row-actions input[type="url"], .row-actions select { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--fg); font: inherit; max-width: 100%; }
+.items { overflow-wrap: anywhere; }

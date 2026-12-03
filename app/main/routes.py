@@ -252,3 +252,12 @@ def editorial_dashboard():
     )
     response.headers["Cache-Control"] = "no-store"
     return response
+
+@bp.get("/admin")
+@bp.get("/admin/artists")
+@bp.get("/admin/artists/<int:artist_id>")
+def admin_hub(artist_id=None):
+    """The admin area is one shell. Everything it shows comes from admin-only API calls."""
+    response = make_response(_page("admin.html", title="Admin", path="/admin", noindex=True))
+    response.headers["Cache-Control"] = "no-store"
+    return response
