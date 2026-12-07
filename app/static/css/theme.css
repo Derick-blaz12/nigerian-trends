@@ -407,3 +407,16 @@ a.badge { color: var(--accent-2-soft); }
   * { transition: none !important; animation: none !important; }
   button:active, .btn:active, .card:hover { transform: none; }
 }
+
+/* Rail fixes: items keep their natural size, whatever site.css says. */
+.site-header > * { flex: none; margin: 0; max-width: none; min-width: 0; }
+
+@media (min-width: 761px) {
+  .site-header { overflow-x: hidden; justify-content: flex-start; }
+  .site-header > .account { margin-top: auto; }
+}
+
+@media (max-width: 760px) {
+  .site-header > .account { margin: 0 0 0 auto; }
+  .site-header > .search { flex: 1 0 100%; }
+}

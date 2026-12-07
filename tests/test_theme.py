@@ -116,3 +116,8 @@ def test_no_script_writes_html_into_the_page(app):
         if unsafe.search(path.read_text(encoding="utf-8"))
     ]
     assert offenders == []
+
+def test_rail_items_keep_their_natural_size(app):
+    _, _, rest = _theme(app)
+    assert ".site-header > *" in rest
+    assert "overflow-x: hidden" in rest

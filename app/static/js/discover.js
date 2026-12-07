@@ -171,7 +171,7 @@
   Promise.all([
     load("/discover/genres"),
     load(releasesPath),
-    load("/discover/artists?per_page=8" + genreQuery),
+    load("/discover/artists?per_page=24" + genreQuery),
   ]).then(function (results) {
     var genres = results[0] ? results[0].data : [];
     var releases = results[1];

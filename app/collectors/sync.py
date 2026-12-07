@@ -8,10 +8,11 @@ from app.collectors.http import BudgetExceeded, CollectorError
 from app.collectors.runs import Counters, finish_run, start_run
 from app.errors import AppError
 from app.extensions import db
-from app.models import Album, Artist, ArtistExternalId, DataSource, MatchCandidate
+from app.models import Album, Artist, ArtistExternalId, DataSource, Genre, MatchCandidate
 from app.models.mixins import utcnow
-from app.services import link_service, song_service
+from app.services import artist_service, link_service, song_service
 from app.utils.catalogue import title_key
+from app.utils.validation import slugify
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,12 @@ NO_MATCH_RETRY_DAYS = 30
 MAX_CONSECUTIVE_FAILURES = 3
 MAX_REVIEW_CANDIDATES = 3
 MIN_NEAR_MATCH_SCORE = 80
+
+DEFAULT_DISCOVER_SINCE = 2014
+DISCOVERY_PAGE_SIZE = 100
+MAX_DISCOVERY_PAGES = 30
+DISCOVERABLE_TYPES = ("Person", "Group")
+MAX_GENRES_PER_DISCOVERY = 3
 
 
 def ensure_source(session=None):
@@ -282,17 +289,77 @@ def enrich_artists(client, source, counters, limit, stale_days, session=None):
             )
             session.commit()
 
+# ---------- stage 0: discover new Nigerian artists ----------
+
+def discover_artists(client, source, counters, wanted, since_year, session=None):
+    """Add up to `wanted` Nigerian artists we don't have yet, each already linked to MusicBrainz."""
+    session = session or db.session
+    if wanted <= 0:
+        return 0
+
+    known_ids = set(
+        session.scalars(
+            sa.select(ArtistExternalId.external_id).where(
+                ArtistExternalId.data_source_id == source.id
+            )
+        )
+    )
+    known_names = {title_key(name) for name in session.scalars(sa.select(Artist.name))}
+    genre_slugs = set(session.scalars(sa.select(Genre.slug)))
+
+    added, offset = 0, 0
+    for _ in range(MAX_DISCOVERY_PAGES):
+        hits, raw_count, total = client.discover_nigerian_artists(offset, DISCOVERY_PAGE_SIZE)
+        for hit in hits:
+            if hit["mbid"] in known_ids or title_key(hit["name"]) in known_names:
+                continue
+            begin = hit["begin_year"]
+            if hit["type"] not in DISCOVERABLE_TYPES or not begin or begin < since_year:
+                continue
+
+            counters.seen += 1
+            data = {"name": hit["name"], "debut_year": begin}
+            if hit["city"]:
+                data["origin_city"] = hit["city"]
+            slugs = [s for s in dict.fromkeys(slugify(t) for t in hit["tags"]) if s in genre_slugs]
+            if slugs:
+                data["genres"] = slugs[:MAX_GENRES_PER_DISCOVERY]
+
+            try:
+                artist = artist_service.create_artist(data, session)
+            except AppError as err:
+                session.rollback()
+                counters.error(f"discover '{hit['name']}': {err}")
+                continue
+            if not _try_link(artist, source, hit["mbid"], session):
+                counters.error(f"discover '{hit['name']}': this MusicBrainz id is already in use.")
+                continue
+
+            counters.created += 1
+            added += 1
+            known_ids.add(hit["mbid"])
+            known_names.add(title_key(hit["name"]))
+            if added >= wanted:
+                return added
+
+        offset += raw_count
+        if not raw_count or offset >= total:
+            break
+    return added
 
 # ---------- the job ----------
 
 def run_musicbrainz(client, link=True, enrich=True, limit=25, stale_days=30,
-                    triggered_by="cli", session=None):
+                    triggered_by="cli", session=None,
+                    discover=0, discover_since=DEFAULT_DISCOVER_SINCE):
     session = session or db.session
     source = ensure_source(session)
     run = start_run(source, JOB, triggered_by, session)
     counters = Counters()
     status, note = "succeeded", None
     try:
+        if discover > 0:
+            discover_artists(client, source, counters, discover, discover_since, session)
         if link:
             link_artists(client, source, counters, limit, session)
         if enrich:

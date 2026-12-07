@@ -132,3 +132,31 @@ def normalize_single(raw):
         return None
     year, full_date = parse_mb_date(raw.get("first-release-date"))
     return {"mbid": raw["id"], "title": title, "year": year, "release_date": full_date}
+
+MAX_DISCOVERY_TAGS = 5
+
+
+def normalize_discovery_hit(raw):
+    """A search hit plus what discovery needs: the kind of artist, home city and tags."""
+    hit = normalize_artist_hit(raw)
+    if hit is None:
+        return None
+
+    kind = raw.get("type")
+    hit["type"] = kind if isinstance(kind, str) else None
+
+    city = None
+    area = raw.get("begin-area")
+    if isinstance(area, dict) and isinstance(area.get("name"), str):
+        name = area["name"].strip()[:100]
+        city = name if name and name.lower() != "nigeria" else None
+    hit["city"] = city
+
+    tags = []
+    raw_tags = raw.get("tags")
+    if isinstance(raw_tags, list):
+        usable = [t for t in raw_tags if isinstance(t, dict) and isinstance(t.get("name"), str)]
+        usable.sort(key=lambda t: t["count"] if isinstance(t.get("count"), int) else 0, reverse=True)
+        tags = [t["name"].strip().lower() for t in usable[:MAX_DISCOVERY_TAGS] if t["name"].strip()]
+    hit["tags"] = tags
+    return hit

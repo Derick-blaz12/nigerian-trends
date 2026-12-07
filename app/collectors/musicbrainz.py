@@ -3,6 +3,7 @@ from app.collectors.normalize import (
     is_mbid,
     normalize_artist_detail,
     normalize_artist_hit,
+    normalize_discovery_hit,
     normalize_release_group,
     normalize_single,
 )
@@ -27,6 +28,19 @@ class MusicBrainzClient:
         )
         hits = (data or {}).get("artists") or []
         return [hit for hit in (normalize_artist_hit(raw) for raw in hits) if hit]
+
+    def discover_nigerian_artists(self, offset=0, limit=100):
+        """One page of artists MusicBrainz lists as Nigerian. Returns (hits, raw_count, total)."""
+        data = self.http.get_json(
+            f"{self.base_url}/artist",
+            {"query": "country:NG", "limit": limit, "offset": offset, "fmt": "json"},
+        )
+        if data is None:
+            return [], 0, 0
+        raw = data.get("artists") or []
+        hits = [hit for hit in (normalize_discovery_hit(item) for item in raw) if hit]
+        total = data.get("count")
+        return hits, len(raw), total if isinstance(total, int) else 0
 
     def get_artist(self, mbid):
         """Returns {'links': [...]}, or None if MusicBrainz no longer has this id."""

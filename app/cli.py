@@ -98,8 +98,13 @@ def register_cli(app):
     @click.option("--enrich/--no-enrich", default=True, help="Import links and releases.")
     @click.option("--stale-days", type=int, default=None,
                   help="Re-sync artists last synced more than this many days ago (0 = all).")
+    @click.option("--discover", type=click.IntRange(0, 500), default=0, show_default=True,
+                  help="First add up to this many new Nigerian artists from MusicBrainz.")
+    @click.option("--discover-since", type=click.IntRange(1950, 2100), default=2014,
+                  show_default=True, help="Only discover artists who started in or after this year.")
     @click.option("--scheduled", is_flag=True, help="Mark the run as started by a scheduler.")
-    def collect_musicbrainz(limit, max_requests, link, enrich, stale_days, scheduled):
+    def collect_musicbrainz(limit, max_requests, link, enrich, stale_days, discover,
+                            discover_since, scheduled):
         """Run the MusicBrainz collection job."""
         contact = (app.config.get("COLLECTOR_CONTACT") or "").strip()
         if not contact:
@@ -122,6 +127,8 @@ def register_cli(app):
                 limit=limit,
                 stale_days=app.config["COLLECTOR_STALE_DAYS"] if stale_days is None else stale_days,
                 triggered_by="schedule" if scheduled else "cli",
+                discover=discover,
+                discover_since=discover_since,
             )
         except RunAlreadyActive as err:
             raise click.ClickException(str(err)) from err
