@@ -127,7 +127,8 @@ def test_the_discover_page_and_its_link_in_the_header(app, client):
     assert response.mimetype == "text/html"
     assert 'data-page="discover"' in html
     assert "/static/js/discover.js" in html
-    assert '<a href="/discover">Discover</a>' in html
+    assert 'href="/discover"' in html
+    assert ">Discover</a>" in html
     assert f'<link rel="canonical" href="{app.config["SITE_URL"]}/discover">' in html
     assert "noindex" not in html
     assert client.get("/static/js/discover.js").status_code == 200

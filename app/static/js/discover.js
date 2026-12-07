@@ -15,6 +15,8 @@
     upcoming: "No announced releases right now.",
   };
   var PER_PAGE = 12;
+  var TONES = 6;
+  var SHAPES = 3;
 
   function pick(value, options, fallback) {
     return options.some(function (option) { return option[0] === value; }) ? value : fallback;
@@ -50,7 +52,7 @@
   }
 
   function tabs(options, key) {
-    return el("div", { className: "tabs" }, options.map(function (option) {
+    return el("div", { className: "tabs scroll" }, options.map(function (option) {
       var overrides = { page: 1 };
       overrides[key] = option[0];
       return el("a", {
@@ -71,28 +73,66 @@
         text: genre.name,
       });
     });
-    return el("div", { className: "tabs" }, [all].concat(rest));
+    return el("div", { className: "tabs scroll" }, [all].concat(rest));
   }
 
-  function releaseRow(entry) {
+  // The same title always gets the same colours, so the page looks steady between visits.
+  function toneFor(label) {
+    var sum = 0;
+    for (var i = 0; i < label.length; i++) sum = (sum * 31 + label.charCodeAt(i)) % 9973;
+    return sum % TONES;
+  }
+
+  function initialOf(label) {
+    var match = /[A-Za-z0-9]/.exec(label);
+    return match ? match[0].toUpperCase() : "?";
+  }
+
+  function localImage(url) {
+    return url && url.charAt(0) === "/" && url.charAt(1) !== "/" ? url : null;
+  }
+
+  // One tile: a photo when we have one, otherwise a coloured cover with the first letter.
+  function card(options) {
+    var art = [];
+    var photo = localImage(options.image);
+    if (photo) {
+      art.push(el("img", { src: photo, alt: "", loading: "lazy" }));
+    } else {
+      art.push(el("span", { className: "card-initial", "aria-hidden": "true", text: initialOf(options.title) }));
+    }
+    if (options.kind) art.push(el("span", { className: "card-kind", text: options.kind }));
+
+    var body = [el("span", { className: "card-title", text: options.title })];
+    if (options.line) body.push(el("span", { className: "card-meta", text: options.line }));
+    if (options.date) body.push(el("span", { className: "card-meta", text: options.date }));
+
+    return el("li", {
+      className: "card tone-" + toneFor(options.title) + " shape-" + (options.index % SHAPES) + (options.round ? " artist" : ""),
+    }, [
+      el("a", { className: "card-link", href: options.href }, [
+        el("div", { className: "card-art" }, art),
+        el("div", { className: "card-body" }, body),
+      ]),
+    ]);
+  }
+
+  function releaseCard(entry, index) {
     var item = entry.item;
     if (entry.kind === "song") {
       var by = item.artists
         .filter(function (a) { return a.role === "primary" || a.role === "featured"; })
         .map(function (a) { return a.name; })
         .join(", ");
-      return el("li", {}, [
-        el("a", { href: "/songs/" + item.id, text: item.title }),
-        by ? el("span", { className: "badge", text: by }) : null,
-        el("span", { className: "badge", text: formatDay(entry.date) }),
-      ]);
+      return card({
+        href: "/songs/" + item.id, title: item.title, line: by, date: formatDay(entry.date),
+        kind: "Song", index: index,
+      });
     }
-    return el("li", {}, [
-      el("a", { href: "/albums/" + album.id, text: album.title }),
-      el("span", { className: "badge", text: item.album_type }),
-      el("a", { className: "badge", href: "/artists/" + encodeURIComponent(item.artist.slug), text: item.artist.name }),
-      el("span", { className: "badge", text: formatDay(entry.date) }),
-    ]);
+    return card({
+      href: "/albums/" + item.id, title: item.title, line: item.artist.name, date: formatDay(entry.date),
+      kind: item.album_type, image: item.cover_url, index: index,
+    });
   }
 
   function pager(total) {
@@ -106,13 +146,12 @@
     if (!body || !body.data.length) return null;
     return el("section", {}, [
       el("h2", { text: state.genre ? "Artists in this genre" : "Recently added artists" }),
-      el("ul", { className: "items" }, body.data.map(function (artist) {
+      el("ul", { className: "cards" }, body.data.map(function (artist, index) {
         var genres = artist.genres.map(function (g) { return g.name; }).join(", ");
-        return el("li", {}, [
-          el("a", { href: "/artists/" + encodeURIComponent(artist.slug), text: artist.name }),
-          artist.origin_city ? el("span", { className: "badge", text: artist.origin_city }) : null,
-          genres ? el("span", { className: "badge", text: genres }) : null,
-        ]);
+        return card({
+          href: "/artists/" + encodeURIComponent(artist.slug), title: artist.name,
+          line: genres || artist.origin_city || "", image: artist.image_url, index: index, round: true,
+        });
       })),
     ]);
   }
@@ -147,7 +186,7 @@
     } else if (!releases.data.length) {
       nodes.push(el("p", { className: "message", text: EMPTY[state.when] }));
     } else {
-      nodes.push(el("ul", { className: "items" }, releases.data.map(releaseRow)));
+      nodes.push(el("ul", { className: "cards masonry" }, releases.data.map(releaseCard)));
       var more = pager(releases.meta.total);
       if (more) nodes.push(more);
     }
