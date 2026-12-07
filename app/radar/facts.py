@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import sqlalchemy as sa
 from sqlalchemy.orm import selectinload
@@ -19,6 +19,11 @@ from app.models import (
 from app.models.mixins import utcnow
 from app.radar.engine import ArtistFacts
 
+def _as_utc(value):
+    """Database times can come back in the server's timezone. The rules count days in UTC."""
+    if value is not None and value.tzinfo is not None:
+        return value.astimezone(timezone.utc)
+    return value
 
 def allowed_source_ids(commercial, session):
     stmt = sa.select(DataSource.id).where(DataSource.is_active.is_(True))
@@ -102,7 +107,7 @@ def load_facts(rules, commercial, today, session=None, artist_ids=None, genre=No
             last_release[artist_id] = released
 
     last_update = {
-        artist_id: published
+        artist_id: _as_utc(published)
         for artist_id, published in session.execute(
             sa.select(ArtistUpdate.artist_id, sa.func.max(ArtistUpdate.published_at))
             .where(ArtistUpdate.status == "published", ArtistUpdate.artist_id.in_(ids))
@@ -144,7 +149,7 @@ def load_facts(rules, commercial, today, session=None, artist_ids=None, genre=No
             debut_year=artist.debut_year,
             has_public_content=artist.id in has_content,
             last_release_date=last_release.get(artist.id),
-            last_update_at=last_update.get(artist.id),
+            last_update_at=_as_utc(last_update.get(artist.id)),
         )
         _apply_metrics(facts, series.get(artist.id), rules, now)
         entry = entries.get(artist.id)

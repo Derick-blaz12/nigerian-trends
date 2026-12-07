@@ -255,8 +255,17 @@ def editorial_dashboard():
 
 @bp.get("/admin")
 @bp.get("/admin/artists")
-@bp.get("/admin/artists/<int:artist_id>")
-def admin_hub(artist_id=None):
+@bp.get("/admin/artists/<int:item_id>")
+@bp.get("/admin/albums")
+@bp.get("/admin/albums/<int:item_id>")
+@bp.get("/admin/songs")
+@bp.get("/admin/songs/<int:item_id>")
+@bp.get("/admin/moderation")
+@bp.get("/admin/radar")
+@bp.get("/admin/radar/<int:item_id>")
+@bp.get("/admin/matches")
+@bp.get("/admin/runs")
+def admin_hub(item_id=None):
     """The admin area is one shell. Everything it shows comes from admin-only API calls."""
     response = make_response(_page("admin.html", title="Admin", path="/admin", noindex=True))
     response.headers["Cache-Control"] = "no-store"
