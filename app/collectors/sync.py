@@ -24,8 +24,8 @@ MAX_REVIEW_CANDIDATES = 3
 MIN_NEAR_MATCH_SCORE = 80
 
 DEFAULT_DISCOVER_SINCE = 2014
-DISCOVERY_PAGE_SIZE = 100
-MAX_DISCOVERY_PAGES = 30
+DISCOVERY_PAGE_SIZE = 25
+MAX_DISCOVERY_PAGES = 19  # MusicBrainz refuses to page past about 500 results
 DISCOVERABLE_TYPES = ("Person", "Group")
 MAX_GENRES_PER_DISCOVERY = 3
 
@@ -309,7 +309,9 @@ def discover_artists(client, source, counters, wanted, since_year, session=None)
 
     added, offset = 0, 0
     for _ in range(MAX_DISCOVERY_PAGES):
-        hits, raw_count, total = client.discover_nigerian_artists(offset, DISCOVERY_PAGE_SIZE)
+        hits, raw_count, total = client.discover_nigerian_artists(
+            offset, DISCOVERY_PAGE_SIZE, since_year
+        )
         for hit in hits:
             if hit["mbid"] in known_ids or title_key(hit["name"]) in known_names:
                 continue

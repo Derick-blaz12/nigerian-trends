@@ -49,7 +49,7 @@ class FakeDiscovery:
         self.calls = []
         self.requests_made = 0
 
-    def discover_nigerian_artists(self, offset=0, limit=100):
+    def discover_nigerian_artists(self, offset=0, limit=100, since_year=None):
         if self.error:
             raise self.error
         index = len(self.calls)
@@ -109,13 +109,19 @@ def test_discovery_hit_survives_missing_fields():
 def test_client_asks_for_nigerian_artists_with_paging():
     http = FakeHttp({"count": 250, "artists": [raw_artist("Paged", 4)]})
     client = MusicBrainzClient(http, "https://mb.test/ws/2")
-    hits, raw_count, total = client.discover_nigerian_artists(offset=100, limit=100)
+    hits, raw_count, total = client.discover_nigerian_artists(offset=100, limit=25, since_year=2014)
 
     url, params = http.calls[0]
     assert url == "https://mb.test/ws/2/artist"
-    assert params == {"query": "country:NG", "limit": 100, "offset": 100, "fmt": "json"}
+    assert params == {
+        "query": "country:NG AND begin:[2014 TO 2030]",
+        "limit": 25, "offset": 100, "fmt": "json",
+    }
     assert (raw_count, total) == (1, 250)
     assert hits[0]["name"] == "Paged"
+
+    client.discover_nigerian_artists()
+    assert http.calls[1][1]["query"] == "country:NG"
 
 
 def test_client_returns_nothing_when_musicbrainz_has_nothing():
