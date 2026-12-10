@@ -8,3 +8,4 @@ from app.models.data import ArtistExternalId, DataSource, MetricSnapshot  # noqa
 from app.models.notifications import Notification, NotificationPreference  # noqa: F401
 from app.models.radar import RadarEntry  # noqa: F401
 from app.models.user import User  # noqa: F401
+from app.models.submission import ArtistSubmission  
