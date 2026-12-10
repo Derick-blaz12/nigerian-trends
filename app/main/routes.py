@@ -265,8 +265,14 @@ def editorial_dashboard():
 @bp.get("/admin/radar/<int:item_id>")
 @bp.get("/admin/matches")
 @bp.get("/admin/runs")
+@bp.get("/admin/submissions")
 def admin_hub(item_id=None):
     """The admin area is one shell. Everything it shows comes from admin-only API calls."""
     response = make_response(_page("admin.html", title="Admin", path="/admin", noindex=True))
     response.headers["Cache-Control"] = "no-store"
     return response
+
+@bp.get("/submit")
+def submit_page():
+    """Members tell us about an artist. Everything on the page comes from member API calls."""
+    return _page("submit.html", title="List your music", path="/submit", noindex=True)
