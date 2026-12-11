@@ -9,3 +9,4 @@ from app.models.notifications import Notification, NotificationPreference  # noq
 from app.models.radar import RadarEntry  # noqa: F401
 from app.models.user import User  # noqa: F401
 from app.models.submission import ArtistSubmission  
+from app.models.lead import ScoutLead  # noqa: F401

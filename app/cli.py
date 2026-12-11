@@ -164,6 +164,52 @@ def register_cli(app):
             raise click.ClickException(str(err)) from err
         _report(run)
 
+    @app.cli.command("scout-lastfm")
+    @click.option("--country", default=None, help="Last.fm country name, e.g. nigeria (the default).")
+    @click.option("--tag", default=None, help="Use a Last.fm tag instead of a country, e.g. afrobeats.")
+    @click.option("--from-page", default=1, show_default=True, type=click.IntRange(1, 200))
+    @click.option("--pages", default=3, show_default=True, type=click.IntRange(1, 40))
+    @click.option("--per-page", default=50, show_default=True, type=click.IntRange(10, 100))
+    @click.option("--min-listeners", default=500, show_default=True, type=click.IntRange(0))
+    @click.option("--max-listeners", default=300000, show_default=True, type=click.IntRange(1))
+    @click.option("--max-requests", default=200, show_default=True, help="Request budget.")
+    def scout_lastfm(country, tag, from_page, pages, per_page, min_listeners, max_listeners, max_requests):
+        """Find emerging artists on Last.fm charts that we don't list yet, and save them as leads."""
+        from app.collectors import lastfm_leads
+
+        if country and tag:
+            raise click.ClickException("Use either --country or --tag, not both.")
+        api_key = (app.config.get("LASTFM_API_KEY") or "").strip()
+        contact = (app.config.get("COLLECTOR_CONTACT") or "").strip()
+        if not api_key:
+            raise click.ClickException(
+                "Set LASTFM_API_KEY in .env (free key: https://www.last.fm/api/account/create)."
+            )
+        if not contact:
+            raise click.ClickException("Set COLLECTOR_CONTACT in .env.")
+        http = PoliteClient(
+            user_agent=f"NigerianTrends/0.1 ( {contact} )",
+            min_interval=app.config["LASTFM_MIN_INTERVAL"],
+            timeout=app.config["COLLECTOR_TIMEOUT"],
+            max_attempts=app.config["COLLECTOR_MAX_ATTEMPTS"],
+            max_requests=max_requests,
+        )
+        client = LastFmClient(http, api_key, app.config["LASTFM_BASE_URL"])
+        try:
+            run = lastfm_leads.run_leads(
+                client,
+                country=None if tag else (country or "nigeria"),
+                tag=tag,
+                start_page=from_page,
+                pages=pages,
+                per_page=per_page,
+                min_listeners=min_listeners,
+                max_listeners=max_listeners,
+            )
+        except RunAlreadyActive as err:
+            raise click.ClickException(str(err)) from err
+        _report(run)
+
     @app.cli.command("collection-runs")
     def collection_runs():
         """Show the 10 most recent collection runs."""

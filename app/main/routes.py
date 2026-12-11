@@ -266,6 +266,7 @@ def editorial_dashboard():
 @bp.get("/admin/matches")
 @bp.get("/admin/runs")
 @bp.get("/admin/submissions")
+@bp.get("/admin/leads")
 def admin_hub(item_id=None):
     """The admin area is one shell. Everything it shows comes from admin-only API calls."""
     response = make_response(_page("admin.html", title="Admin", path="/admin", noindex=True))
