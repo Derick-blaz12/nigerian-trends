@@ -46,8 +46,8 @@
       var parts = [
         el("p", {}, [
           title,
-          el("span", { className: "badge", text: number(item.listeners) + " listeners" }),
-          el("span", { className: "muted", text: " " + number(item.playcount) + " plays" }),
+            typeof item.listeners === "number" ? el("span", { className: "badge", text: number(item.listeners) + " listeners" }) : null,
+            typeof item.playcount === "number" ? el("span", { className: "muted", text: " " + number(item.playcount) + " plays" }) : null,
         ]),
         el("p", { className: "muted", text: item.tags.length ? "Tags: " + item.tags.join(", ") : "No tags." }),
         el("p", { className: "muted", text: item.source }),

@@ -210,6 +210,37 @@ def register_cli(app):
             raise click.ClickException(str(err)) from err
         _report(run)
 
+    @app.cli.command("scout-wikidata")
+    @click.option("--born-from", default=1985, show_default=True, type=click.IntRange(1900, 2100))
+    @click.option("--born-to", default=2007, show_default=True, type=click.IntRange(1900, 2100),
+                  help="Latest birth year to include. The default keeps out anyone under 18.")
+    @click.option("--limit", default=1000, show_default=True, type=click.IntRange(1, 5000))
+    @click.option("--max-requests", default=6, show_default=True, help="Request budget.")
+    def scout_wikidata(born_from, born_to, limit, max_requests):
+        """Find Nigerian musicians on Wikidata that we don't list yet, and save them as leads."""
+        from app.collectors import wikidata_leads
+        from app.collectors.wikidata import WikidataClient
+
+        if born_from > born_to:
+            raise click.ClickException("--born-from can't be later than --born-to.")
+        contact = (app.config.get("COLLECTOR_CONTACT") or "").strip()
+        if not contact:
+            raise click.ClickException("Set COLLECTOR_CONTACT in .env.")
+        http = PoliteClient(
+            user_agent=f"NigerianTrends/0.1 ( {contact} )",
+            min_interval=1.0,
+            timeout=90,
+            max_attempts=3,
+            max_requests=max_requests,
+        )
+        try:
+            run = wikidata_leads.run_wikidata_leads(
+                WikidataClient(http), born_from=born_from, born_to=born_to, limit=limit
+            )
+        except RunAlreadyActive as err:
+            raise click.ClickException(str(err)) from err
+        _report(run)
+    
     @app.cli.command("collection-runs")
     def collection_runs():
         """Show the 10 most recent collection runs."""

@@ -277,3 +277,10 @@ def admin_hub(item_id=None):
 def submit_page():
     """Members tell us about an artist. Everything on the page comes from member API calls."""
     return _page("submit.html", title="List your music", path="/submit", noindex=True)
+
+@bp.get("/artists")
+def artists_page():
+    return _page(
+        "artists.html", title="Artists", path="/artists",
+        description="Browse artists by name or genre, from emerging African acts to new names worldwide.",
+    )

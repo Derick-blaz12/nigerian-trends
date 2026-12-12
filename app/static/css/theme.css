@@ -420,3 +420,6 @@ a.badge { color: var(--accent-2-soft); }
   .site-header > .account { margin: 0 0 0 auto; }
   .site-header > .search { flex: 1 0 100%; }
 }
+
+.filter-form { display: flex; gap: 0.5rem; margin: 1rem 0; max-width: 32rem; }
+.filter-form input[type="search"] { flex: 1; min-width: 0; }
