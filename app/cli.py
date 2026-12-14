@@ -240,6 +240,60 @@ def register_cli(app):
         except RunAlreadyActive as err:
             raise click.ClickException(str(err)) from err
         _report(run)
+
+    @app.cli.command("collect-covers")
+    @click.option("--limit", default=50, show_default=True, type=click.IntRange(1, 500), help="Max albums per run.")
+    @click.option("--max-requests", default=120, show_default=True, help="Request budget.")
+    @click.option("--retry-days", default=30, show_default=True, help="Ask again for covers that were missing after this many days.")
+    def collect_covers(limit, max_requests, retry_days):
+        """Fetch album covers from the Cover Art Archive for albums imported from MusicBrainz."""
+        from app.collectors import covers
+
+        contact = (app.config.get("COLLECTOR_CONTACT") or "").strip()
+        if not contact:
+            raise click.ClickException("Set COLLECTOR_CONTACT in .env.")
+        http = PoliteClient(
+            user_agent=f"NigerianTrends/0.1 ( {contact} )",
+            min_interval=app.config["COLLECTOR_MIN_INTERVAL"],
+            timeout=30,
+            max_attempts=3,
+            max_requests=max_requests,
+        )
+        try:
+            run = covers.run_covers(covers.CoverArtClient(http), limit=limit, retry_days=retry_days)
+        except RunAlreadyActive as err:
+            raise click.ClickException(str(err)) from err
+        _report(run)
+
+    @app.cli.command("refresh-musicbrainz")
+    def refresh_musicbrainz():
+        """Make the next MusicBrainz run re-check every linked artist (fills in newly added fields)."""
+        source = sync.ensure_source()
+        result = db.session.execute(
+            sa.update(ArtistExternalId)
+            .where(ArtistExternalId.data_source_id == source.id)
+            .values(last_synced_at=None)
+        )
+        db.session.commit()
+        click.echo(f"{result.rowcount} linked artist(s) will be re-checked on the next run.")
+
+    @app.cli.command("remove-cover")
+    @click.option("--album-id", type=int, prompt=True)
+    def remove_cover(album_id):
+        """Take a cover down (for example on a rights request). It will not be fetched again."""
+        from app.models import Album
+        from app.storage import get_storage
+
+        album = db.session.get(Album, album_id)
+        if album is None:
+            raise click.ClickException("No album with that id.")
+        old = album.cover_url
+        album.cover_url = None
+        album.cover_source = "removed"
+        db.session.commit()
+        if old:
+            get_storage().delete_url(old)
+        click.echo(f"Removed the cover of '{album.title}'. It won't be fetched again.")
     
     @app.cli.command("collection-runs")
     def collection_runs():

@@ -94,3 +94,33 @@ class PoliteClient:
             raise CollectorError(f"HTTP {status} from {url}")
 
         raise CollectorError(f"Gave up on {url} after {self.max_attempts} attempts.")
+
+    
+    def get_bytes(self, url, max_bytes=5 * 1024 * 1024):
+        """Return the body of a file URL (redirects are followed), or None if it doesn't exist (404)."""
+        headers = {**self.headers, "Accept": "image/jpeg,image/png,image/webp,image/*;q=0.8"}
+        for attempt in range(1, self.max_attempts + 1):
+            if self.max_requests is not None and self.requests_made >= self.max_requests:
+                raise BudgetExceeded(f"Request budget of {self.max_requests} used up.")
+            self._wait_turn()
+            self.requests_made += 1
+            try:
+                response = self.session.get(url, headers=headers, timeout=self.timeout)
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                self._backoff(attempt, None, f"Network error: {exc.__class__.__name__}")
+                continue
+
+            status = response.status_code
+            if status == 200:
+                body = response.content
+                if len(body) > max_bytes:
+                    raise CollectorError(f"File from {url} is larger than {max_bytes} bytes.")
+                return body
+            if status == 429 or status >= 500:
+                self._backoff(attempt, response.headers.get("Retry-After"), f"HTTP {status}")
+                continue
+            if status == 404:
+                return None
+            raise CollectorError(f"HTTP {status} from {url}")
+
+        raise CollectorError(f"Gave up on {url} after {self.max_attempts} attempts.")

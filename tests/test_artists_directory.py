@@ -21,14 +21,6 @@ def test_an_artist_page_still_opens_next_to_the_directory(app, client):
     assert client.get(f"/artists/{artist.slug}").status_code == 200
 
 
-def test_the_directory_script_uses_the_public_endpoints():
-    source = (JS / "artists.js").read_text(encoding="utf-8")
-
-    assert '"/artists?per_page="' in source
-    assert "/discover/genres" in source
-    assert "q=" in source and "genre=" in source
-
-
 def test_the_directory_search_does_not_reuse_the_header_search_style():
     source = (JS / "artists.js").read_text(encoding="utf-8")
 

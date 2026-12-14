@@ -99,11 +99,11 @@
     });
   }
 
-  var query = "/artists?per_page=" + PER_PAGE + "&page=" + state.page;
+  var query = "/directory/artists?per_page=" + PER_PAGE + "&page=" + state.page;
   if (state.q) query += "&q=" + encodeURIComponent(state.q);
   if (state.genre) query += "&genre=" + encodeURIComponent(state.genre);
 
-  Promise.all([load("/discover/genres"), load(query)]).then(function (results) {
+  Promise.all([load("/directory/genres"), load(query)]).then(function (results) {
     var genres = results[0] ? results[0].data : [];
     var list = results[1];
     var nodes = [el("h1", { text: "Artists" }), searchForm()];

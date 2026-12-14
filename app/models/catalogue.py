@@ -56,6 +56,10 @@ class Album(TimestampMixin, db.Model):
     release_date: Mapped[date | None] = mapped_column(sa.Date)
     cover_url: Mapped[str | None] = mapped_column(sa.String(500))
 
+    musicbrainz_id: Mapped[str | None] = mapped_column(sa.String(36), index=True)
+    cover_source: Mapped[str | None] = mapped_column(sa.String(30))
+    cover_checked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
+
     archived_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     artist: Mapped["Artist"] = relationship(back_populates="albums")

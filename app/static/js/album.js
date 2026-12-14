@@ -54,6 +54,9 @@
             el("a", { href: "/artists/" + encodeURIComponent(a.artist.slug), text: a.artist.name }),
           ]),
           facts ? el("p", { className: "muted", text: facts }) : null,
+          a.cover_source === "coverartarchive" && cover
+            ? el("p", { className: "muted", text: "Cover art from the Cover Art Archive. The artwork belongs to the artist and label." })
+            : null,
         ]),
       ]),
     ];

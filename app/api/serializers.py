@@ -138,6 +138,7 @@ def serialize_album_summary(album, admin=False):
 
 def serialize_album_detail(album, admin=False, links=None):
     data = serialize_album_summary(album, admin)
+    data["cover_source"] = album.cover_source
     songs = [s for s in album.songs if admin or s.is_public]
     songs.sort(key=lambda s: (s.track_number is None, s.track_number or 0, s.title.lower()))
 

@@ -206,12 +206,15 @@ def _enrich_one(client, link_id, artist_id, mbid, counters, session):
     for group in groups:
         key = title_key(group["title"])
         album = existing.get(key)
+        if album is not None and album.musicbrainz_id is None:
+            album.musicbrainz_id = group["mbid"]
         if album is None:
             album = Album(
                 artist_id=artist.id,
                 title=group["title"],
                 album_type=group["album_type"],
                 release_date=group["release_date"],
+                musicbrainz_id=group["mbid"],
             )
             session.add(album)
             existing[key] = album
