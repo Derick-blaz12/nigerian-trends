@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 270 820 480" role="img" aria-label="NextWave">
+  <defs>
+    <linearGradient id="nw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9af58a"/>
+      <stop offset="1" stop-color="#2fcf55"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#nw)">
+    <circle cx="127" cy="511" r="14"/>
+    <circle cx="183" cy="511" r="21"/>
+    <rect x="225" y="478" width="52" height="66" rx="26"/>
+    <rect x="298" y="446" width="60" height="130" rx="30"/>
+    <rect x="379" y="376" width="75" height="270" rx="37.5"/>
+    <rect x="474" y="285" width="75" height="452" rx="37.5"/>
+    <rect x="570" y="376" width="75" height="270" rx="37.5"/>
+    <rect x="665" y="446" width="60" height="130" rx="30"/>
+    <rect x="746" y="478" width="52" height="66" rx="26"/>
+    <circle cx="840" cy="511" r="21"/>
+    <circle cx="896" cy="511" r="14"/>
+  </g>
+</svg>

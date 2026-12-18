@@ -1,0 +1,181 @@
+/* shell.css: the page frame. A left rail (logo, menu, "List your music") and a top bar (search, account).
+   On phones the rail becomes a bottom tab bar. Loads after theme.css and auth.css.
+   Colours come from the tokens only, so there are no hex codes in this file. */
+
+/* ---------- the frame ---------- */
+
+.shell { grid-template-columns: 15.5rem minmax(0, 1fr); }
+.stage { min-width: 0; }
+.stage main { max-width: 74rem; }
+
+.brand::before { content: none; }
+
+/* ---------- left rail ---------- */
+
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.4rem 0.9rem;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+  overflow-y: auto;
+}
+.rail .brand { padding: 0 0.6rem; }
+
+.rail .site-nav { gap: 0.2rem; }
+.rail .site-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--text-soft);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.rail .site-nav a:hover { color: var(--text); background: var(--surface); }
+.rail .site-nav a[aria-current="page"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.nav-icon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rail-cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.rail-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 30%, transparent);
+  text-decoration: none;
+}
+.rail-cta .nav-icon { width: 1.2rem; height: 1.2rem; stroke-width: 2.4; }
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.topbar .brand-compact { display: none; }
+
+.topbar .search { position: relative; flex: 1 1 auto; max-width: 38rem; display: block; }
+.topbar .search input {
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.9rem;
+  border-radius: var(--pill);
+  background: var(--surface);
+}
+.topbar .search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--text-soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+/* the button stays for screen readers and the Enter key, but is not drawn */
+.topbar .search button {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.topbar .account { margin: 0 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+.topbar .account a[href="/register"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+
+/* ---------- the sign-up and log-in screens have no frame ---------- */
+
+body[data-page="login"] .rail,
+body[data-page="register"] .rail,
+body[data-page="login"] .topbar,
+body[data-page="register"] .topbar { display: none; }
+
+body[data-page="login"] .shell,
+body[data-page="register"] .shell { display: block; width: 100%; }
+body[data-page="login"] .stage,
+body[data-page="register"] .stage { width: 100%; }
+
+/* ---------- phones: brand and account on top, a tab bar at the bottom ---------- */
+
+@media (max-width: 760px) {
+  .rail { display: contents; }
+  .rail .brand, .rail-cta { display: none; }
+  .rail .site-nav a.hide-sm { display: none; }
+  .rail .site-nav a {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.4rem 0.2rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+  }
+  .nav-icon { width: 1.35rem; height: 1.35rem; }
+
+  .topbar { flex-wrap: wrap; gap: 0.6rem; padding: 0.7rem 1rem; }
+  .topbar .brand-compact { display: inline-flex; order: 1; }
+  .topbar .account {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar .account::-webkit-scrollbar { display: none; }
+  .topbar .account > * { flex: none; white-space: nowrap; }
+  .topbar .search { order: 3; flex: 1 0 100%; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-cta { transition: none; }
+}

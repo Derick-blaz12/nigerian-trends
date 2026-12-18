@@ -1,0 +1,293 @@
+/* auth.css: the NextWave brand mark and the sign-up and log-in screens.
+   Loads after theme.css. Colours come from the tokens only, so there are no hex codes in this file. */
+
+/* ---------- brand ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.brand:hover { text-decoration: none; }
+
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  width: 2.6rem;
+  aspect-ratio: 820 / 480;
+  background: url("../img/nextwave-mark.svg") center / contain no-repeat;
+}
+
+/* ---------- the screen: the site header steps aside ---------- */
+
+body[data-page="login"] .site-header,
+body[data-page="register"] .site-header { display: none; }
+
+body[data-page="login"] .shell,
+body[data-page="register"] .shell,
+body[data-page="login"] main#content,
+body[data-page="register"] main#content {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- left side: the pitch ---------- */
+
+.auth-art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(60% 45% at 15% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 95% 95%, color-mix(in srgb, var(--accent-2) 40%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.auth-copy h2 {
+  margin: 0 0 0.9rem;
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.auth-copy h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.auth-copy p {
+  margin: 0 0 1.4rem;
+  max-width: 34ch;
+  color: var(--text-soft);
+  font-size: 1.05rem;
+}
+
+.auth-points {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+.auth-points li::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: var(--pill);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* a Pinterest-style wall of cover tiles, drawn with the cover-tile colours */
+.auth-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: clamp(3rem, 6.5vw, 5.2rem);
+  grid-auto-flow: dense;
+  gap: 0.75rem;
+  margin: auto -1rem -3rem;
+  transform: rotate(-4deg);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+.auth-tile {
+  position: relative;
+  border-radius: var(--radius-sm);
+  animation: tile-drift 7s ease-in-out infinite;
+}
+.auth-tile.tall { grid-row: span 2; }
+.auth-tile::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  background: url("../img/nextwave-mark.svg") center / contain no-repeat;
+  opacity: 0.4;
+}
+.auth-tile:nth-child(2n) { animation-delay: -1.5s; }
+.auth-tile:nth-child(3n) { animation-delay: -3s; }
+.auth-tile:nth-child(5n) { animation-delay: -4.5s; }
+
+.nw-tone-0 { background: linear-gradient(135deg, var(--tone-0-a), var(--tone-0-b)); }
+.nw-tone-1 { background: linear-gradient(135deg, var(--tone-1-a), var(--tone-1-b)); }
+.nw-tone-2 { background: linear-gradient(135deg, var(--tone-2-a), var(--tone-2-b)); }
+.nw-tone-3 { background: linear-gradient(135deg, var(--tone-3-a), var(--tone-3-b)); }
+.nw-tone-4 { background: linear-gradient(135deg, var(--tone-4-a), var(--tone-4-b)); }
+.nw-tone-5 { background: linear-gradient(135deg, var(--tone-5-a), var(--tone-5-b)); }
+
+@keyframes tile-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.45rem); }
+}
+
+/* ---------- right side: the form ---------- */
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.25rem;
+  background: var(--bg);
+}
+.auth-card { width: 100%; max-width: 25rem; }
+
+.auth-card h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+  letter-spacing: -0.03em;
+}
+.auth-sub {
+  margin: 0 0 1.8rem;
+  color: var(--text-soft);
+}
+
+.auth-form { display: grid; gap: 1.1rem; }
+
+.auth-form label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.auth-form input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+.auth-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.field-hint {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 4.5rem; }
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reveal:hover { color: var(--text); }
+.reveal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.auth-submit {
+  display: inline-block;
+  width: 100%;
+  padding: 0.95rem 1.2rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent);
+  text-decoration: none;
+}
+.auth-submit:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.auth-submit[disabled] { opacity: 0.6; cursor: progress; transform: none; box-shadow: none; }
+.auth-submit.quiet {
+  margin-top: 0.7rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+.auth-card .flash:empty { display: none; }
+.auth-card .flash.error {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: 1.6rem 0 0;
+  color: var(--text-soft);
+  text-align: center;
+}
+.auth-switch a { font-weight: 700; }
+.auth-fine {
+  margin: 0.8rem 0 0;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---------- small screens: the pitch shrinks to a brand bar ---------- */
+
+@media (max-width: 880px) {
+  .auth-page { grid-template-columns: 1fr; min-height: 0; }
+  .auth-art {
+    padding: 1.1rem 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .auth-copy, .auth-tiles { display: none; }
+  .auth-panel { align-items: flex-start; padding-top: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tile { animation: none; }
+  .auth-submit { transition: none; }
+}
+
+
+/* the page shell is a side-by-side layout; on these two screens it must not be */
+body[data-page="login"] .shell,
+body[data-page="register"] .shell { display: block; width: 100%; }
+body[data-page="login"] main#content,
+body[data-page="register"] main#content { width: 100%; }
+.brand::before { content: none; }
+.auth-card h1, .auth-copy h2 { font-weight: 700; }
+.auth-submit, .brand { font-weight: 700; }

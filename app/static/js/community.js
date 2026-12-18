@@ -173,34 +173,54 @@
     return next;
   }
 
-  function authForm(kind) {
+    function authForm(kind) {
     var isRegister = kind === "register";
-    var note = el("p", { className: "error", role: "alert" });
+    var note = el("p", { className: "flash error", role: "alert" });
     var inputs = {};
 
-    function field(label, name, type, attrs) {
+    function field(label, name, type, attrs, hint) {
       var attributes = { type: type, name: name, required: "" };
       Object.keys(attrs || {}).forEach(function (key) { attributes[key] = attrs[key]; });
-      inputs[name] = el("input", attributes);
-      return el("label", {}, [text(label), inputs[name]]);
+      var input = el("input", attributes);
+      inputs[name] = input;
+
+      var control = input;
+      if (type === "password") {
+        var toggle = el("button", {
+          type: "button", className: "reveal", text: "Show", "aria-label": "Show password",
+          onclick: function () {
+            var hidden = input.type === "password";
+            input.type = hidden ? "text" : "password";
+            toggle.textContent = hidden ? "Hide" : "Show";
+            toggle.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
+          },
+        });
+        control = el("span", { className: "password-wrap" }, [input, toggle]);
+      }
+
+      var parts = [el("span", { text: label }), control];
+      if (hint) parts.push(el("span", { className: "field-hint", text: hint }));
+      return el("label", {}, parts);
     }
 
     var fields = isRegister
       ? [
-          field("Email", "email", "email", { autocomplete: "email", maxlength: 255 }),
-          field("Username (3 to 30 letters, numbers or underscores)", "username", "text",
-            { autocomplete: "username", minlength: 3, maxlength: 30 }),
-          field("Password (at least 8 characters)", "password", "password",
-            { autocomplete: "new-password", minlength: 8, maxlength: 128 }),
+          field("Email", "email", "email", { autocomplete: "email", maxlength: 255, placeholder: "you@example.com" }),
+          field("Username", "username", "text",
+            { autocomplete: "username", minlength: 3, maxlength: 30, placeholder: "yourname" },
+            "3 to 30 letters, numbers or underscores."),
+          field("Password", "password", "password",
+            { autocomplete: "new-password", minlength: 8, maxlength: 128 },
+            "At least 8 characters."),
         ]
       : [
           field("Email or username", "identifier", "text", { autocomplete: "username", maxlength: 255 }),
           field("Password", "password", "password", { autocomplete: "current-password", maxlength: 128 }),
         ];
 
-    var button = el("button", { type: "submit", className: "btn primary", text: isRegister ? "Create account" : "Log in" });
+    var button = el("button", { type: "submit", className: "auth-submit", text: isRegister ? "Create account" : "Log in" });
     var form = el("form", {
-      className: "stack",
+      className: "auth-form",
       onsubmit: function (event) {
         event.preventDefault();
         setFlash(note, "", true);
@@ -221,25 +241,84 @@
     }, fields.concat([button, note]));
 
     var otherHref = (isRegister ? "/login" : "/register") + window.location.search;
-    show([
-      el("h1", { text: isRegister ? "Create your account" : "Log in" }),
+    var card = [
+      el("h1", { text: isRegister ? "Join NextWave" : "Welcome back" }),
+      el("p", {
+        className: "auth-sub",
+        text: isRegister
+          ? "Create a free account to follow artists, list your music and join the conversation."
+          : "Log in to follow artists and join the conversation.",
+      }),
       form,
-      el("p", { className: "muted" }, [
+      el("p", { className: "auth-switch" }, [
         text(isRegister ? "Already have an account? " : "New here? "),
-        el("a", { href: otherHref, text: isRegister ? "Log in" : "Sign up" }),
+        el("a", { href: otherHref, text: isRegister ? "Log in" : "Create an account" }),
       ]),
-      isRegister
-        ? el("p", { className: "muted", text: "Please be respectful. Comments that break our community rules can be hidden or removed." })
-        : null,
+      el("p", { className: "auth-fine" }, [
+        text("Just looking? "),
+        el("a", { href: "/discover", text: "Browse as a guest" }),
+        text("."),
+      ]),
+    ];
+    if (isRegister) {
+      card.push(el("p", {
+        className: "auth-fine",
+        text: "Please be respectful. Comments that break our community rules can be hidden or removed.",
+      }));
+    }
+    authLayout(card);
+    var first = isRegister ? inputs.email : inputs.identifier;
+    if (first) first.focus();
+  }
+
+  var AUTH_POINTS = [
+    "Follow rising artists and hear about every new release",
+    "See who is climbing the Next Up Radar, and why",
+    "Join the conversation with fans and artists",
+  ];
+
+  var AUTH_TILES = [
+    "nw-tone-0 tall", "nw-tone-1", "nw-tone-2", "nw-tone-3 tall",
+    "nw-tone-4 tall", "nw-tone-5", "nw-tone-1 tall", "nw-tone-0",
+  ];
+
+  // The left side of the screen: the brand, the pitch and a wall of cover tiles.
+  function authArt() {
+    return el("aside", { className: "auth-art" }, [
+      el("a", { className: "brand", href: "/" }, [
+        el("span", { className: "brand-mark", "aria-hidden": "true" }),
+        el("span", { text: "NextWave" }),
+      ]),
+      el("div", { className: "auth-copy" }, [
+        el("h2", {}, [text("Discover "), el("em", { text: "what's next" }), text(" in African music.")]),
+        el("p", { text: "Rising artists from every genre, new releases and honest rankings, all in one place." }),
+        el("ul", { className: "auth-points" }, AUTH_POINTS.map(function (point) {
+          return el("li", { text: point });
+        })),
+      ]),
+      el("div", { className: "auth-tiles", "aria-hidden": "true" }, AUTH_TILES.map(function (cls) {
+        return el("span", { className: "auth-tile " + cls });
+      })),
+    ]);
+  }
+
+  function authLayout(cardNodes) {
+    show([
+      el("div", { className: "auth-page" }, [
+        authArt(),
+        el("section", { className: "auth-panel" }, [el("div", { className: "auth-card" }, cardNodes)]),
+      ]),
     ]);
   }
 
   function initAuthPage(kind) {
     ready.then(function () {
       if (currentUser) {
-        show([
+        authLayout([
           el("h1", { text: "You're signed in" }),
-          el("p", {}, [text("Signed in as @" + currentUser.username + ". "), el("a", { href: "/radar", text: "Go to the Radar" })]),
+          el("p", { className: "auth-sub", text: "Signed in as @" + currentUser.username + "." }),
+          el("a", { className: "auth-submit", href: "/radar", text: "Go to the Radar" }),
+          el("a", { className: "auth-submit quiet", href: "/discover", text: "Discover artists" }),
         ]);
         return;
       }

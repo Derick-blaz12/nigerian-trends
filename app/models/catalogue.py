@@ -6,6 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.extensions import db
 from app.models.mixins import TimestampMixin
 
+ARTIST_TIERS = ("established", "rising", "emerging")
+
 artist_genres = db.Table(
     "artist_genres",
     sa.Column("artist_id", sa.ForeignKey("artists.id", ondelete="CASCADE"), primary_key=True),
@@ -36,12 +38,23 @@ class Artist(TimestampMixin, db.Model):
     bio: Mapped[str | None] = mapped_column(sa.Text)
     image_url: Mapped[str | None] = mapped_column(sa.String(500))
     origin_city: Mapped[str | None] = mapped_column(sa.String(100))
-    debut_year: Mapped[int | None]
+    debut_year: Mapped[int | None] = mapped_column(sa.Integer)
+    tier: Mapped[str] = mapped_column(
+        sa.String(12), default="emerging", server_default="emerging", index=True
+    )
+    origin_country: Mapped[str | None] = mapped_column(sa.String(2))
+    source: Mapped[str | None] = mapped_column(sa.String(30))
     archived_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True))
 
     genres: Mapped[list["Genre"]] = relationship(secondary=artist_genres)
     albums: Mapped[list["Album"]] = relationship(back_populates="artist")
     song_credits: Mapped[list["SongArtist"]] = relationship(back_populates="artist")
+    
+    __table_args__ = (
+        sa.CheckConstraint(
+            "tier IN ('established', 'rising', 'emerging')", name="ck_artists_tier"
+        ),
+    )
 
 
 class Album(TimestampMixin, db.Model):
